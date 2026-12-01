@@ -5,6 +5,7 @@ import 'dart:ui' show FontFeature;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'cast.dart';
 import 'common.dart';
 import 'remote_client.dart';
 import 'remote_host.dart';
@@ -151,7 +152,10 @@ class _PhonePageState extends State<_PhonePage> {
     _pin.dispose();
     _addr.dispose();
     _typed.dispose();
-    _c.disconnect(); // the connection only lives while this screen is open
+    // The connection only lives while this screen is open, unless a film from this phone is playing on a TV (Play on TV, cast.dart),
+    // which keeps using it for its controls.
+    final cast = CastSession.instance;
+    if (!(cast.active && cast.target?.kind == CastKind.pekTv)) _c.disconnect();
     super.dispose();
   }
 

@@ -53,6 +53,12 @@ class RemoteClient extends ChangeNotifier {
   bool playing = false;
   int pos = 0;
   int dur = 0;
+
+  /// "Play on TV": the TV has a film from this phone open ([castOk] once it accepted the last `cast`), and whether it ended.
+  bool tvCasting = false;
+  bool tvEnded = false;
+  int castOk = 0;
+  String castError = '';
   List<SavedTv> saved = [];
   List<FoundTv> found = [];
   bool searching = false;
@@ -292,6 +298,13 @@ class RemoteClient extends ChangeNotifier {
         playing = m['playing'] == true;
         pos = (m['pos'] as num?)?.toInt() ?? 0;
         dur = (m['dur'] as num?)?.toInt() ?? 0;
+        tvCasting = m['cast'] == true;
+        tvEnded = m['ended'] == true;
+      case 'cast_ok':
+        castOk++;
+        castError = '';
+      case 'cast_error':
+        castError = m['e'] == 'bad_link' ? 'The TV did not accept the link.' : 'PEK TV on the TV is still starting. Try again in a moment.';
     }
     notifyListeners();
   }
@@ -329,4 +342,40 @@ class RemoteClient extends ChangeNotifier {
   void playPause() => _send({'t': 'media', 'a': 'playpause'});
   void seek(double sec) => _send({'t': 'media', 'a': 'seek', 'd': sec});
   void volume(int dir) => _send({'t': 'media', 'a': 'volume', 'd': dir});
+
+  // ------------------------------------------------------------------------------------------------ Play on TV (cast.dart)
+
+  /// The address of the TV this phone is talking to ('' when none).
+  String get host => _host;
+
+  /// Connects to [tv] (looking for its new address first if it does not answer) and waits until it is ready.
+  Future<bool> connectTo(SavedTv tv, {Duration timeout = const Duration(seconds: 8)}) async {
+    if (state == RemoteState.ready && _tvId == tv.id && _ws != null) return true;
+    _retries = 0;
+    await connect(tv.host, tv.port, tvId: tv.id);
+    if (!await _waitReady(const Duration(seconds: 5))) {
+      await search(wait: const Duration(milliseconds: 1500));
+      await connect(tv.host, tv.port, tvId: tv.id); // search() updated the saved address
+      if (!await _waitReady(timeout)) return false;
+    }
+    return true;
+  }
+
+  Future<bool> _waitReady(Duration timeout) async {
+    final until = DateTime.now().add(timeout);
+    while (DateTime.now().isBefore(until)) {
+      if (state == RemoteState.ready) return true;
+      if (state == RemoteState.needPair || (state == RemoteState.lost && _ws == null)) return false;
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+    return state == RemoteState.ready;
+  }
+
+  /// Asks the TV to play [urls] (links to this phone's cast server) from [startSec]. [meta] lets the TV find subtitles.
+  void cast(List<String> urls, {required String title, double startSec = 0, Map<String, Object?> meta = const {}}) {
+    castError = '';
+    _send({'t': 'cast', 'urls': urls, 'title': title, 'start': startSec, 'meta': meta});
+  }
+
+  void castStop() => _send({'t': 'cast_stop'});
 }

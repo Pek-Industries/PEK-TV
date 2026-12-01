@@ -9,15 +9,23 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:flutter/material.dart' show MaterialPageRoute;
+
+import 'activity.dart';
 import 'deep_link.dart';
 import 'mpv.dart';
+import 'player.dart';
 import 'remote_pairing.dart';
+import 'store.dart';
 
 /// The TV side of "use your phone as a remote and keyboard".
 ///
 /// A small listener of its own (the C++ server stays on 127.0.0.1 and is not touched). It speaks WebSocket on port 8766 and answers
 /// a UDP probe on 8767 so a phone can find the TV. A phone must pair first (remote_pairing.dart); after that it can only send
 /// arrow / OK / Menu keys, Back, Home, text for the focused text box, and play / pause / seek / volume. Nothing else.
+///
+/// "Play on TV" (cast.dart) rides on the same connection: a paired phone may send `cast` with links to its OWN cast server
+/// ([RemoteProtocol.castUrls] refuses any other address), and the TV opens them in the normal player; `cast_stop` closes it.
 ///
 /// Keys are sent as real Android key presses into the app's window (`sendKey` on pek/host), so the focus system, KeyGuard and TV
 /// navigation treat them exactly like a real remote. Only if the host cannot do that are they injected into Flutter's key pipeline.
@@ -169,7 +177,7 @@ class RemoteHost extends ChangeNotifier {
     try {
       final ws = await WebSocketTransformer.upgrade(req);
       ws.pingInterval = const Duration(seconds: 10);
-      final s = _Session(ws);
+      final s = _Session(ws)..addr = req.connectionInfo?.remoteAddress.address ?? '';
       _sessions.add(s);
       // Nothing but "hello" / "pair" is accepted, and only for 20 seconds, until the phone is let in.
       s.authTimer = Timer(const Duration(seconds: 20), () {
@@ -238,6 +246,10 @@ class RemoteHost extends ChangeNotifier {
         _media(_str(m['a'], 12), (m['d'] is num) ? (m['d'] as num).toDouble() : 0);
       case 'ping':
         s.send({'t': 'pong'});
+      case 'cast':
+        unawaited(_cast(s, m));
+      case 'cast_stop':
+        _castStop();
     }
   }
 
@@ -335,6 +347,80 @@ class RemoteHost extends ChangeNotifier {
     }
   }
 
+  // ------------------------------------------------------------------------------------------------ Play on TV
+
+  Route<void>? _castRoute;
+  int _castGen = 0;
+
+  /// A film the phone sent is on screen.
+  bool get casting => _castRoute?.isActive ?? false;
+
+  Future<void> _cast(_Session s, Map<String, dynamic> m) async {
+    final urls = RemoteProtocol.castUrls(m['urls'], s.addr);
+    final nav = DeepLink.navKey.currentState;
+    if (urls == null || nav == null) {
+      s.send({'t': 'cast_error', 'e': urls == null ? 'bad_link' : 'not_ready'});
+      return;
+    }
+    final gen = ++_castGen;
+    final title = _str(m['title'], 200);
+    final start = m['start'] is num ? (m['start'] as num).toDouble().clamp(0.0, 86400.0) : 0.0;
+    final about = castAbout(m['meta'], title);
+    // Something is already playing here: close it first and let its player shut down, or its teardown would stop the new one.
+    if (Activity.playerOpen.value) {
+      _castRoute = null;
+      nav.popUntil((r) => r.isFirst);
+      final until = DateTime.now().add(const Duration(seconds: 4));
+      while (Activity.playerOpen.value && DateTime.now().isBefore(until)) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+      if (gen != _castGen) return; // the phone sent something newer meanwhile
+    }
+    final url = urls.length == 1 ? urls.first : 'edl://${urls.join(';')}';
+    final route = MaterialPageRoute<void>(
+      builder: (_) => PlayerScreen(url: url, title: title.isEmpty ? 'PEK TV' : title, startSec: start, about: about),
+    );
+    _castRoute = route;
+    s.send({'t': 'cast_ok'});
+    unawaited(nav.push(route).whenComplete(() {
+      if (identical(_castRoute, route)) _castRoute = null;
+    }));
+  }
+
+  void _castStop() {
+    _castGen++;
+    final r = _castRoute;
+    _castRoute = null;
+    final nav = DeepLink.navKey.currentState;
+    if (r == null || nav == null || !r.isActive) return;
+    if (r.isCurrent) {
+      nav.pop();
+    } else {
+      nav.removeRoute(r);
+    }
+  }
+
+  /// What the phone says the film is (for subtitles and Skip Intro on the TV). Unknown kinds give null.
+  static Progress? castAbout(Object? meta, String title) {
+    if (meta is! Map) return null;
+    final kind = _str(meta['kind'], 10);
+    if (kind != 'movie' && kind != 'episode') return null;
+    int n(Object? v, int max) => v is num ? v.toInt().clamp(0, max) : 0;
+    return Progress(
+      id: '',
+      title: _str(meta['title'], 200).isEmpty ? title : _str(meta['title'], 200),
+      kind: kind,
+      position: 0,
+      duration: 0,
+      updated: 0,
+      showTitle: _str(meta['show'], 200),
+      year: n(meta['year'], 3000),
+      season: n(meta['season'], 999),
+      episode: n(meta['episode'], 9999),
+    );
+  }
+
   // ------------------------------------------------------------------------------------------------ what the phone sees
 
   void _pushState() {
@@ -349,7 +435,7 @@ class RemoteHost extends ChangeNotifier {
 
     final p = PekPlayer.shared;
     final dur = p.duration.value;
-    final status = {'t': 'status', 'playing': p.playing.value, 'pos': p.position.value.floor(), 'dur': dur.floor()};
+    final status = {'t': 'status', 'playing': p.playing.value, 'pos': p.position.value.floor(), 'dur': dur.floor(), 'cast': casting, 'ended': p.ended.value};
     final statusJson = jsonEncode(status);
 
     for (final s in live) {
@@ -370,6 +456,7 @@ class _Session {
   final WebSocket ws;
   bool authed = false;
   String id = '';
+  String addr = ''; // the phone's IP address: the only host a `cast` link may point at
   Timer? authTimer;
   String lastField = '';
   String lastStatus = '';

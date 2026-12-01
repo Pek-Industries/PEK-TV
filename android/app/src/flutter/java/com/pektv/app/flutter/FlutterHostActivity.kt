@@ -775,6 +775,27 @@ class FlutterHostActivity : FlutterActivity() {
                 // The phone remote (remote_host.dart): k = up | down | left | right | ok | menu. A real Android key press, so it takes the
                 // same road as a button on the TV's own remote. false = unknown key (Dart then falls back to its own injection).
                 "sendKey" -> result.success(pressRemoteKey(call.argument<String>("k") ?: ""))
+                // Play on TV (cast.dart): on = a film from this phone is playing on a TV; keeps streaming with the screen off.
+                "castService" -> {
+                    if (call.argument<Boolean>("on") == true) {
+                        com.pektv.app.CastService.start(this, call.argument<String>("title") ?: "", call.argument<String>("device") ?: "")
+                    } else {
+                        com.pektv.app.CastService.stop(this)
+                    }
+                    result.success(null)
+                }
+                // "Mirror your screen": Android's own cast settings (Cast screen / Smart View). false = this device has none.
+                "openCastSettings" -> {
+                    val tries = listOf(
+                        Intent(android.provider.Settings.ACTION_CAST_SETTINGS),
+                        Intent("android.settings.WIFI_DISPLAY_SETTINGS"),
+                    )
+                    var opened = false
+                    for (i in tries) {
+                        try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); opened = true; break } catch (e: Exception) { /* try the next one */ }
+                    }
+                    result.success(opened)
+                }
                 // Navigation sounds (nav_sound.dart): kind 0 = move, 1 = select, 2 = back; volume 0..1. NavSound plays on its own
                 // thread, so this returns at once. A device where the sound could not be set up just stays silent.
                 "navSound" -> {
@@ -919,6 +940,7 @@ class FlutterHostActivity : FlutterActivity() {
         setMulticast(false)
         music?.destroy()          // also stops MusicService: without this activity there is no queue to control
         music = null
+        com.pektv.app.CastService.stop(this)   // Play on TV: the phone's stream ends with the app
         navSound?.release()
         navSound = null
         mpv?.destroy()

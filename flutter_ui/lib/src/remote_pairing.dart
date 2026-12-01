@@ -11,6 +11,28 @@ class RemoteProtocol {
   static const maxMessage = 4096; // bytes; a bigger message closes the connection
   static const keys = {'up', 'down', 'left', 'right', 'ok', 'menu'};
   static const navs = {'back', 'home'};
+
+  /// "Play on TV": the phone streams the file from its own small server on this port (cast_server.dart).
+  static const castPort = 8768;
+  static const maxCastParts = 8;
+
+  /// The links of a `cast` message, or null when any of them is not a link to the phone's own cast server
+  /// (`http://<the phone that sent it>:8768/c/<32 hex>/<n>/<name>`). A paired phone can make the TV play what the phone itself
+  /// serves, and nothing else: no other address, port or path.
+  static List<String>? castUrls(Object? urls, String fromIp) {
+    if (urls is! List || urls.isEmpty || urls.length > maxCastParts || fromIp.isEmpty) return null;
+    final out = <String>[];
+    for (final u in urls) {
+      if (u is! String || u.length > 200) return null;
+      final uri = Uri.tryParse(u);
+      if (uri == null || uri.scheme != 'http' || uri.host != fromIp || uri.port != castPort || uri.hasQuery || uri.hasFragment || uri.userInfo.isNotEmpty) {
+        return null;
+      }
+      if (!RegExp(r'^/c/[0-9a-f]{32}/\d{1,3}/[A-Za-z0-9._-]{1,40}$').hasMatch(uri.path)) return null;
+      out.add(u);
+    }
+    return out;
+  }
 }
 
 class PairedDevice {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'api.dart';
 import 'art_cache.dart';
+import 'cast.dart';
 import 'dvd.dart';
 import 'fix_match.dart';
 import 'library_match.dart';
@@ -410,6 +411,7 @@ class MovieScreen extends StatelessWidget {
                 PekButton(label: 'Start over', onTap: () => playMedia(context, movieItem(movie))),
               ] else
                 PekButton(label: 'Play', primary: true, autofocus: true, onTap: () => playMedia(context, movieItem(movie))),
+              CastButton(item: movieItem(movie), startSec: saved?.position ?? 0),
               PekButton(label: fav ? '\u2665 Favorited' : '\u2661 Favorite', onTap: () => Store.toggleFavorite(Favorite.movie(movie.id, movie.title, movie.year))),
               PekButton(label: seen ? '\u2713 Watched \u00b7 mark as unwatched' : 'Mark as watched', onTap: () => Watched.set([movieItem(movie)], !seen)),
               PekButton(label: 'Fix match', onTap: () => openFixMatch(context, movie: true, key: movie.id, title: movie.title, year: movie.year)),
@@ -688,6 +690,7 @@ class EpisodeScreen extends StatelessWidget {
                 PekButton(label: 'Start over', onTap: () => play(0)),
               ] else
                 PekButton(label: 'Play', primary: true, autofocus: true, onTap: () => play(0)),
+              CastButton(item: item, startSec: saved?.position ?? 0),
               PekButton(label: seen ? '\u2713 Watched \u00b7 mark as unwatched' : 'Mark as watched', onTap: () => Watched.set([item], !seen)),
             ]),
             SizedBox(height: 1.25 * rem),
