@@ -204,6 +204,8 @@ ROWS = [
 ("Exit PEK TV", "Salir de PEK TV", "Quitter PEK TV", "PEK TV beenden", "Sair do PEK TV"),
 ("Open source", "Código abierto", "Open source", "Open Source", "Código aberto"),
 ("The libraries PEK TV is built with and their licences", "Las bibliotecas con las que se creó PEK TV y sus licencias", "Les bibliothèques utilisées par PEK TV et leurs licences", "Die Bibliotheken, mit denen PEK TV gebaut ist, und ihre Lizenzen", "As bibliotecas usadas pelo PEK TV e suas licenças"),
+("Report a problem", "Informar de un problema", "Signaler un problème", "Problem melden", "Relatar um problema"),
+("Why PEK TV closed last time, to send to support", "Por qué se cerró PEK TV la última vez, para enviarlo a soporte", "Pourquoi PEK TV s\u2019est fermé la dernière fois, à envoyer au support", "Warum PEK TV zuletzt beendet wurde, zum Senden an den Support", "Por que o PEK TV fechou da última vez, para enviar ao suporte"),
 ("Are you sure you want to exit?", "¿Seguro que quieres salir?", "Voulez-vous vraiment quitter ?", "Möchtest du wirklich beenden?", "Tem certeza de que quer sair?"),
 ("PEK TV will stop running and its temporary cache will be cleared.", "PEK TV dejará de ejecutarse y se borrará su caché temporal.", "PEK TV s\u2019arrêtera et son cache temporaire sera vidé.", "PEK TV wird beendet und der temporäre Cache wird geleert.", "O PEK TV será encerrado e o cache temporário será limpo."),
 ("Close", "Cerrar", "Fermer", "Schließen", "Fechar"),

@@ -1,3 +1,4 @@
+import 'problem_report.dart';
 import 'deep_link.dart';
 import 'pin_grid.dart';
 import 'plugin_pins.dart';
@@ -232,6 +233,10 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     }
     WidgetsBinding.instance.addObserver(this);
     Future<void>.delayed(const Duration(seconds: 8), _remind); // on start, once the app has settled
+    // The app crashed or froze last time (Android's own record, LastExit.kt): offer the report once (problem_report.dart).
+    Future<void>.delayed(const Duration(seconds: 4), () {
+      if (mounted) unawaited(ProblemReport.maybeOffer(context));
+    });
     _reminderTimer = Timer.periodic(const Duration(minutes: 30), (_) => _remind()); // while it stays open (the 6 hours are kept inside)
     unawaited(DeepLink.start()); // the website's "back to the app" link after creating an account
     // Cloud sync: once at the start, then every 5 minutes when something changed on this device.

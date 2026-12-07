@@ -39,9 +39,7 @@ object LastExit {
                 if (i == 0 && (e.reason == ApplicationExitInfo.REASON_CRASH_NATIVE || e.reason == ApplicationExitInfo.REASON_ANR)) {
                     try {
                         e.traceInputStream?.use { s ->
-                            val bytes = s.readBytes()
-                            val text = String(bytes, 0, minOf(bytes.size, MAX_TRACE), Charsets.UTF_8)
-                            out.append("  trace\n").append(text).append('\n')
+                            out.append("  trace\n").append(readableTrace(s.readBytes())).append('\n')
                         }
                     } catch (t: Throwable) { /* no trace kept */ }
                 }
@@ -51,6 +49,38 @@ object LastExit {
         } catch (t: Throwable) {
             Log.w("PEK", "could not read the last exit reason", t)
         }
+    }
+
+    /**
+     * An ANR trace is text. A native crash's is a tombstone, which Android 12+ stores as protobuf: then only its readable
+     * pieces are kept (library paths, function names, the signal), like the `strings` tool, which is what tells where it crashed.
+     */
+    private fun readableTrace(bytes: ByteArray): String {
+        val n = minOf(bytes.size, 512 * 1024)
+        var printable = 0
+        for (i in 0 until n) {
+            val b = bytes[i].toInt() and 0xff
+            if (b == 9 || b == 10 || b == 13 || b in 32..126) printable++
+        }
+        if (n == 0) return ""
+        if (printable >= n * 0.9) return String(bytes, 0, minOf(n, MAX_TRACE), Charsets.UTF_8)
+        val out = StringBuilder()
+        val run = StringBuilder()
+        var last = ""
+        fun flush() {
+            if (run.length >= 6) {
+                val piece = run.toString()
+                if (piece != last) { out.append("    ").append(piece).append('\n'); last = piece }
+            }
+            run.setLength(0)
+        }
+        for (i in 0 until n) {
+            val b = bytes[i].toInt() and 0xff
+            if (b in 32..126) run.append(b.toChar()) else flush()
+            if (out.length > MAX_TRACE) break
+        }
+        flush()
+        return out.toString()
     }
 
     // Only called after the SDK_INT >= 30 check in record().

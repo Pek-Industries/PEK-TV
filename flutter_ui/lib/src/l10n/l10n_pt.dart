@@ -95,6 +95,8 @@ const Map<String, String> stringsPt = {
   'Exit PEK TV': 'Sair do PEK TV',
   'Open source': 'Código aberto',
   'The libraries PEK TV is built with and their licences': 'As bibliotecas usadas pelo PEK TV e suas licenças',
+  'Report a problem': 'Relatar um problema',
+  'Why PEK TV closed last time, to send to support': 'Por que o PEK TV fechou da última vez, para enviar ao suporte',
   'Are you sure you want to exit?': 'Tem certeza de que quer sair?',
   'PEK TV will stop running and its temporary cache will be cleared.': 'O PEK TV será encerrado e o cache temporário será limpo.',
   'Close': 'Fechar',
