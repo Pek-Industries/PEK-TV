@@ -336,6 +336,8 @@ class FlutterHostActivity : FlutterActivity() {
         // The server and the plugins normally started while the splash video played; this is a no-op then.
         Boot.ensureStarted(applicationContext)
         super.onCreate(savedInstanceState)
+        // Why the app closed last time (Android 11+): `lastexit` in the developer console shows it (issue #13).
+        if (savedInstanceState == null) Thread { com.pektv.app.LastExit.record(applicationContext) }.start()
         // Not opened by the splash (a widget or notification tap): brand colour until Flutter's first frame, then black. Behind the
         // splash the window stays see-through (the theme's transparent background) so the video's last frame shows until then.
         if (!fromSplash) window.setBackgroundDrawable(ColorDrawable(getColor(R.color.pek_splash_bg)))
