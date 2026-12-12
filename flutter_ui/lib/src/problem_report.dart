@@ -59,14 +59,23 @@ class ProblemReport {
   static Future<String> build(String? exitText) async {
     final version = await AppUpdate.installedVersion();
     final dev = await DeviceInfo.read();
+    final cpu = await AppUpdate.cpu();
     final b = StringBuffer()
       ..writeln('PEK TV problem report')
       ..writeln('app         ${version ?? 'unknown'}')
+      ..writeln('build       ${cpuLine(cpu)}')
       ..writeln('device      ${dev['type']}')
       ..writeln('system      ${Platform.operatingSystemVersion}')
       ..writeln();
     b.write(exitText == null || exitText.trim().isEmpty ? 'No record of how the app last closed (needs Android 11 or newer).\n' : exitText);
     return b.toString();
+  }
+
+  /// `64-bit`, `32-bit`, or `32-bit (WRONG: this device runs 64-bit apps)`: the 32-bit apk on a 64-bit device can't play many files.
+  static String cpuLine(({bool app64, bool device64})? c) {
+    if (c == null) return 'unknown';
+    if (c.app64) return '64-bit';
+    return c.device64 ? '32-bit (WRONG: this device runs 64-bit apps)' : '32-bit';
   }
 
   /// The report cut down for the QR code: everything up to the trace, then the trace lines that name code (libraries,

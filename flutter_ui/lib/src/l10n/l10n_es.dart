@@ -97,6 +97,8 @@ const Map<String, String> stringsEs = {
   'The libraries PEK TV is built with and their licences': 'Las bibliotecas con las que se creó PEK TV y sus licencias',
   'Report a problem': 'Informar de un problema',
   'Why PEK TV closed last time, to send to support': 'Por qué se cerró PEK TV la última vez, para enviarlo a soporte',
+  'This is the 32-bit version of PEK TV': 'Esta es la versión de 32 bits de PEK TV',
+  'This device can run the 64-bit version, which plays many videos this one can’t. Install the file whose name ends in arm64-v8a.apk: it installs over this one, with nothing lost. The next app update switches to it by itself.': 'Este dispositivo puede usar la versión de 64 bits, que reproduce muchos vídeos que esta no puede. Instala el archivo cuyo nombre termina en arm64-v8a.apk: se instala sobre esta sin perder nada. La próxima actualización de la app cambiará a ella automáticamente.',
   'Are you sure you want to exit?': '¿Seguro que quieres salir?',
   'PEK TV will stop running and its temporary cache will be cleared.': 'PEK TV dejará de ejecutarse y se borrará su caché temporal.',
   'Close': 'Cerrar',

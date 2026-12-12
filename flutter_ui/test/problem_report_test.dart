@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pek_tv_ui/src/app_update.dart';
+import 'package:pek_tv_ui/src/cpu_check.dart';
 import 'package:pek_tv_ui/src/problem_report.dart';
 import 'package:pek_tv_ui/src/store.dart';
 import 'package:pek_tv_ui/src/tokens.dart';
@@ -57,6 +59,19 @@ void main() {
     expect(c, isNot(contains('some unrelated text')));
     expect(c, isNot(contains('Before that')));
     expect(ProblemReport.compact('x' * 5000).length, ProblemReport.qrMax);
+  });
+
+  test('the 32-bit apk on a 64-bit device is the wrong build, and updates move it to 64-bit', () {
+    expect(CpuCheck.wrongBuild(app64: false, device64: true), isTrue);
+    expect(CpuCheck.wrongBuild(app64: false, device64: false), isFalse);
+    expect(CpuCheck.wrongBuild(app64: true, device64: true), isFalse);
+    expect(AppUpdate.apkAbi(1281, device64: true), 'arm64-v8a');
+    expect(AppUpdate.apkAbi(1281, device64: false), 'armeabi-v7a');
+    expect(AppUpdate.apkAbi(1282, device64: true), 'arm64-v8a');
+    expect(AppUpdate.apkAbi(1280, device64: true), isNull);
+    expect(ProblemReport.cpuLine((app64: false, device64: true)), contains('WRONG'));
+    expect(ProblemReport.cpuLine((app64: true, device64: true)), '64-bit');
+    expect(ProblemReport.cpuLine(null), 'unknown');
   });
 
   testWidgets('the screen draws with nothing recorded (not Android)', (tester) async {

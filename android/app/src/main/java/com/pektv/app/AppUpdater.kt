@@ -36,6 +36,9 @@ object AppUpdater {
             "debuggable" to ((ctx.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0),
             "canInstall" to ctx.packageManager.canRequestPackageInstalls(),
             "cacheDir" to ctx.cacheDir.absolutePath,
+            // The 32-bit build installed on a device that runs 64-bit apps (cpu_check.dart warns; the updater then fetches 64-bit).
+            "app64" to android.os.Process.is64Bit(),
+            "device64" to Build.SUPPORTED_64_BIT_ABIS.isNotEmpty(),
         )
     }
 
