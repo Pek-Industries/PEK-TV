@@ -35,7 +35,8 @@ class WhatsNew {
 
   /// Newest first.
   static const releases = <ReleaseNotes>[
-    ReleaseNotes('2.2.9', 'Bug fixes', [
+    ReleaseNotes('2.2.9', 'Play on TV and bug fixes', [
+      'New for paid plans: Play on TV sends a video from your phone to a TV running PEK TV or a DLNA smart TV. Screen mirroring is a free shortcut.',
       'Fixed PEK TV closing by itself after leaving a video with Back > Exit on some TV boxes, such as the NVIDIA Shield.',
       'New: Settings > Report a problem. If PEK TV closes unexpectedly it shows why, with a QR code to scan with your phone or a Share button, so you can send it to us.',
       'If the 32-bit version is installed on a device that can run the 64-bit one, PEK TV now tells you, and the next update switches to 64-bit by itself. The 64-bit version plays many videos the 32-bit one can\u2019t.',
