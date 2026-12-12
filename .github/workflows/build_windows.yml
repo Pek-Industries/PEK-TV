@@ -231,21 +231,11 @@ jobs:
         run: bash windows/scripts/stage-assets.sh "$VERSION_NAME"
 
       # ---- Flutter ---------------------------------------------------------------
-      - name: Set up Flutter (x64)
-        if: matrix.arch == 'x64'
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          # Same pin as the Android workflow: raise both together.
-          flutter-version: '3.47.9'
-          architecture: x64
-          cache: true
-
-      # Flutter publishes no Windows ARM64 SDK archive, so flutter-action cannot install one. An x64 SDK running
-      # under emulation builds x64 apps (the first ARM64 run proved it), so for ARM64 the SDK comes straight from git
-      # and runs natively on the ARM64 runner, which makes `flutter build windows` target ARM64.
-      - name: Set up Flutter (ARM64, from git)
-        if: matrix.arch == 'arm64'
+      # Both CPU types get the SDK straight from git. Flutter publishes no Windows ARM64 SDK archive, so flutter-action cannot
+      # install one there (an x64 SDK under emulation builds x64 apps), and on x64 flutter-action's setup.sh unpacks its archive
+      # with `unzip`, which the runner's Git Bash no longer has: v2.2.9's x64 build failed with "unzip: command not found" once
+      # the cached SDK had expired. On each runner the cloned SDK runs natively, so `flutter build windows` targets that CPU.
+      - name: Set up Flutter (from git)
         shell: bash
         run: |
           git clone --depth 1 --branch 3.47.9 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
