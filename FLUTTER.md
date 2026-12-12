@@ -218,7 +218,7 @@ it whenever it redraws the notification. Details: `MUSIC.md` > "Home-screen widg
 
 ## PEK Cloud plans in the app
 Accounts are free and are created on the website; the app only signs in.
-**PEK Cloud** is the paid part: cloud backup (watch history, resume points, plugins) and up to 5 profiles. A free account has 1 profile
+**PEK Cloud** is the paid part: cloud backup (watch history, resume points, plugins), up to 5 profiles and Play on TV (`CASTING.md`). A free account has 1 profile
 and no cloud backup. Plans, bought on the website with Stripe (never inside the app): **$5.99 a month**, **$59.99 a year** (just $5.00 a month:
 it saves $11.89 a year, 17%, compared with paying monthly) or **$399.99 once** (lifetime). Accounts made before plans existed are
 "grandfathered" and have everything. The prices shown in the app are in `PlanPrices` (`plan_ui.dart`); keep them in step with Stripe

@@ -27,6 +27,7 @@ PEK TV running at 1920x1080.
 - **DVD and ISO playback:** a DVD image (`.iso`) or a ripped DVD folder (`VIDEO_TS`) in your library plays as one movie, with a title picker for discs that have a menu or extras. Physical discs are not supported yet. See `DVD.md`.
 - **Discord Rich Presence:** link Discord and your profile shows what you are watching, with the elapsed time (a button on phones, a QR code on TV; titles can be hidden). Android only for now. See `DISCORD.md`.
 - **Phone remote:** pair an Android phone once with a 6-digit code and use it as the TV's remote and keyboard.
+- **Play on TV (PEK Cloud):** send a movie or episode from your phone to a TV running PEK TV or to a DLNA smart TV (Samsung, LG, Sony ...), and control it from the phone. A shortcut to Android's own screen mirroring is there for everyone. See `CASTING.md`.
 - **Search and filters:** Movies and TV Shows search by title, actor, director, genre, studio or year, with sort and filter drop-downs. Movies split over several files show up as one title (`MULTI_PART.md`).
 - **Sound controls:** audio delay, volume boost, night mode, dialogue boost, bass / treble and a stereo downmix for video and music.
 - **A dashboard you design:** widgets you choose and order, saved per profile.
@@ -35,7 +36,7 @@ PEK TV running at 1920x1080.
 - **Sandboxed plugins:** plugins declare what they may do and run in a locked-down sandbox.
 - **Languages and accessibility:** English, Spanish, French, German and Portuguese (chosen first thing at setup, or in Settings), bigger text, reduced motion, a stronger focus outline and screen-reader support. See `LANGUAGES.md`.
 
-See `PLUGINS.md`, `LANGUAGES.md`, `SKINS.md`, `SUBTITLES.md`, `LOCAL_METADATA.md`, `MUSIC.md`, `DVD.md`, `DISCORD.md` and `MULTI_PART.md` for details.
+See `PLUGINS.md`, `LANGUAGES.md`, `SKINS.md`, `SUBTITLES.md`, `LOCAL_METADATA.md`, `MUSIC.md`, `DVD.md`, `DISCORD.md`, `CASTING.md` and `MULTI_PART.md` for details.
 
 ## Project layout
 

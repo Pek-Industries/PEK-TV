@@ -31,7 +31,7 @@ import 'voice_mic.dart';
 /// Remote / D-pad:  Select = play / pause   Left / Right = -10 s / +10 s   Up = show controls
 ///                  Down = audio and subtitles   Back = close
 class PlayerScreen extends StatefulWidget {
-  const PlayerScreen({super.key, required this.url, required this.title, this.startSec = 0, this.resume, this.nextFor, this.torrentHash, this.onClose, this.live, this.dvdDevice});
+  const PlayerScreen({super.key, required this.url, required this.title, this.startSec = 0, this.resume, this.nextFor, this.torrentHash, this.onClose, this.live, this.dvdDevice, this.about});
   final String url;
   final String title;
   final double startSec;
@@ -54,6 +54,10 @@ class PlayerScreen extends StatefulWidget {
 
   /// A DVD: [url] is "dvd://<title>" and this is the folder holding VIDEO_TS (or the .iso) it is played from (dvd.dart).
   final String? dvdDevice;
+
+  /// What is playing, for the subtitle search and Skip Intro only, when nothing is recorded ([resume] is null): a title a phone
+  /// sent to this TV with "Play on TV" (remote_host.dart). The phone keeps that resume point, not the TV.
+  final Progress? about;
 
   @override
   State<PlayerScreen> createState() => _PlayerScreenState();
@@ -135,10 +139,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _nextVisible.addListener(_onNextVisible);
     _player.failed.addListener(_onFailed);
     _player.playing.addListener(_onPlaying);
-    _subs = SubsController(player: _player, meta: widget.resume, fileName: widget.title, toast: _toast);
+    _subs = SubsController(player: _player, meta: widget.resume ?? widget.about, fileName: widget.title, toast: _toast);
     _player.subtitles.addListener(_subs.onTracks);
     _subs.onTracks(); // also once at the start, in case the file never reports a track list
-    _skip = SkipController(player: _player, meta: widget.resume);
+    _skip = SkipController(player: _player, meta: widget.resume ?? widget.about);
     _player.chapters.addListener(_onChapters);
     _player.position.addListener(_onPos);
     if (!_live) {

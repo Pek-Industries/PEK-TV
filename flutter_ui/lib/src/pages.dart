@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'problem_report.dart';
+import 'platform.dart';
 import 'account_pages.dart';
 import 'activity.dart';
 import 'all_files_access.dart';
@@ -481,6 +483,15 @@ class SettingsPage extends StatelessWidget {
           () => _SettingsList(children: [const TvModeSection(), if (!music) const VideoOutputSection(), const AudioOutputSection(), const StorageSection(), if (!music) const BackupsSection(), const UpdateSection(), const DevConsoleSection()])),
       row('App', 'Exit PEK TV', Icons.power_settings_new, () => const _ExitSettings()),
       row('Open source', 'The libraries PEK TV is built with and their licences', Icons.code, () => const _SettingsList(children: [OpenSourceSection()])),
+      // Its own screen (QR code to scan with a phone, Share): the easy way for a tester on a TV to send why the app closed.
+      if (PekPlatform.isAndroid)
+        ListRow(
+          leading: Icon(Icons.bug_report_outlined, color: t.accent),
+          title: 'Report a problem'.tr,
+          subtitle: 'Why PEK TV closed last time, to send to support'.tr,
+          trailing: Icon(Icons.chevron_right, color: t.textMuted),
+          onTap: () => Navigator.push<void>(context, MaterialPageRoute<void>(builder: (_) => const ProblemReportScreen())),
+        ),
     ]);
   }
 }

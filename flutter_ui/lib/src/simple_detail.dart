@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'api.dart';
 import 'art_cache.dart';
+import 'cast.dart';
 import 'detail.dart';
 import 'plugin_ui.dart' show PekTrailerView;
 import 'ratings.dart';
@@ -86,6 +87,30 @@ class _SimpleDetailScreenState extends State<SimpleDetailScreen> {
   }
 
   void _play() => unawaited(_cover(() => simplePlay(context, widget.title)));
+
+  /// Play on TV (cast.dart): the movie from where it stopped, or the show's next episode, like Play.
+  void _cast() {
+    final t = widget.title;
+    if (t.rec != null) return;
+    if (!t.tv) {
+      final m = t.movie!;
+      final item = movieItem(m);
+      if (CastSession.instance.isCasting(item.id)) {
+        unawaited(openCastControls(context));
+      } else {
+        unawaited(showCastPicker(context, item, startSec: Store.progressFor(m.id)?.position ?? 0.0));
+      }
+      return;
+    }
+    final tg = showPlayTarget(t.show!);
+    if (tg == null) return;
+    final item = episodeItem(t.show!, tg.ep);
+    if (CastSession.instance.isCasting(item.id)) {
+      unawaited(openCastControls(context));
+    } else {
+      unawaited(showCastPicker(context, item, startSec: tg.start));
+    }
+  }
   void _episodes() {
     final s = widget.title.show;
     if (s != null) unawaited(_cover(() => Navigator.push<void>(context, MaterialPageRoute<void>(builder: (_) => ShowScreen(show: s)))));
@@ -204,6 +229,7 @@ class _SimpleDetailScreenState extends State<SimpleDetailScreen> {
 
     final buttons = <Widget>[
       _DButton(icon: Icons.play_arrow_rounded, label: simplePlayLabel(title), primary: true, autofocus: p.isTv || onImage, rem: rem, onTap: _play),
+      if (title.rec == null && castOffered(context)) _DButton(icon: Icons.cast, label: 'Play on TV', rem: rem, onImage: onImage, onTap: _cast),
       _DButton(icon: fav ? Icons.check : Icons.add, label: 'My List', rem: rem, onImage: onImage, onTap: () => unawaited(title.toggleFavorite())),
       if (title.movie != null) _DButton(icon: seen ? Icons.visibility : Icons.visibility_outlined, label: seen ? 'Watched' : 'Mark watched', rem: rem, onImage: onImage, onTap: () => unawaited(Watched.set([movieItem(title.movie!)], !seen))),
       if (title.show != null) _DButton(icon: Icons.list, label: 'Episodes', rem: rem, onImage: onImage, onTap: _episodes),

@@ -158,6 +158,7 @@ class DevConsole {
   help                 this text
   clear                empty the screen
   info                 version, folders, process
+  lastexit             why the app closed last time (crash, not responding, low memory ...; Android 11+)
   api /api/...         GET a route of the local server and show the answer
   cache size | clear   the saved pictures and synopses
   wipe YES             delete ALL app data (settings, library, caches) and close the app
@@ -183,6 +184,8 @@ Commands run as the app's user, with no root. They can break the app. Stop kills
           clear();
         case 'info':
           await _info();
+        case 'lastexit':
+          await _lastExit();
         case 'api':
           await _api(rest);
         case 'cache':
@@ -217,6 +220,18 @@ Commands run as the app's user, with no root. They can break the app. Stop kills
     add('cpus         ${Platform.numberOfProcessors}');
     add('process id   $pid');
     add('log lines    ${lines.length} (server log ${_tail == null ? 'off' : 'on'})');
+  }
+
+  /// files/last_exit.txt, written by the app at start-up from Android's own record of why the process ended (LastExit.kt).
+  static Future<void> _lastExit() async {
+    final f = File('${await _dir()}/last_exit.txt');
+    if (!await f.exists()) {
+      add('Nothing recorded. Android 11 or newer keeps the reason; older versions do not, and a fresh install has no record yet.');
+      return;
+    }
+    for (final l in (await f.readAsString()).split('\n')) {
+      add(l);
+    }
   }
 
   static Future<void> _api(String path) async {

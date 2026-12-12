@@ -89,6 +89,28 @@ class AppUpdate {
     }
   }
 
+  /// Which Android apk to update to. Normally the same CPU type as the one installed (the last digit of the version code), but the
+  /// 32-bit apk on a device that runs 64-bit apps moves to the 64-bit one: it plays more files, and its version code is higher
+  /// (…2 vs …1), so it installs over the 32-bit app without an uninstall.
+  static String? apkAbi(int code, {required bool device64}) => switch (code % 10) {
+        1 => device64 ? 'arm64-v8a' : 'armeabi-v7a',
+        2 => 'arm64-v8a',
+        _ => null,
+      };
+
+  /// Android: is this app the 64-bit build, and can the device run one? Null elsewhere or if the host doesn't say.
+  static Future<({bool app64, bool device64})?> cpu() async {
+    if (!Platform.isAndroid) return null;
+    try {
+      final info = await _channel.invokeMapMethod<String, dynamic>('info').timeout(const Duration(seconds: 2));
+      final a = info?['app64'], d = info?['device64'];
+      if (a is! bool || d is! bool) return null;
+      return (app64: a, device64: d);
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// The newest release that is newer than the running app, or null (up to date, offline, a debug build, anything unexpected).
   static Future<AppRelease?> check() async => (await checkDetailed()).release;
 
@@ -104,7 +126,7 @@ class AppUpdate {
       if (info['debuggable'] == true || name.endsWith('-debug') || name.contains('-dev.')) {
         return UpdateCheck(null, 'This is a debug or dev build ($name). Those never look for updates. Install a release build to test updating.');
       }
-      final abi = winArch.isNotEmpty ? winArch : switch (code % 10) { 1 => 'armeabi-v7a', 2 => 'arm64-v8a', _ => null };
+      final abi = winArch.isNotEmpty ? winArch : apkAbi(code, device64: info['device64'] == true);
       // Windows ships a setup program and a portable zip per CPU type (an installed copy updates through the setup program, an
       // unzipped copy through the zip), Android an apk.
       final suffix = winArch.isNotEmpty ? (winInstaller ? '-windows-$winArch-setup.exe' : '-windows-$winArch.zip') : '-release-$abi.apk';

@@ -35,16 +35,11 @@ class WhatsNew {
 
   /// Newest first.
   static const releases = <ReleaseNotes>[
-    ReleaseNotes('2.2.8', 'Your own PEK Server', [
-      'Run your own PEK Server at home (Windows, Linux, Docker, or an Android box with Termux) and watch its library on every TV and phone.',
-      'Connect in Settings > Library > Connect to a server. Servers on your network show up by themselves; pair with a 6-digit code.',
-      'Sign in with an account on your server: watch history, resume points, favorites and profiles sync between your devices.',
-      'When PEK Cloud or your server can\u2019t be reached, PEK TV now says so and pauses syncing until it is back.',
-      'You are told when you were signed out, removed from a server or your password was changed.',
-      'Fixes: e-mail links in news and messages, voice search for titles that start with \u201cThe\u201d, and a greeting that could repeat.',
-    ]),
-    ReleaseNotes('2.2.7', 'Bug fixes', [
-      'Minor UI bug fixes.',
+    ReleaseNotes('2.2.9', 'Play on TV and bug fixes', [
+      'New for paid plans: Play on TV sends a video from your phone to a TV running PEK TV or a DLNA smart TV. Screen mirroring is a free shortcut.',
+      'Fixed PEK TV closing by itself after leaving a video with Back > Exit on some TV boxes, such as the NVIDIA Shield.',
+      'New: Settings > Report a problem. If PEK TV closes unexpectedly it shows why, with a QR code to scan with your phone or a Share button, so you can send it to us.',
+      'If the 32-bit version is installed on a device that can run the 64-bit one, PEK TV now tells you, and the next update switches to 64-bit by itself. The 64-bit version plays many videos the 32-bit one can\u2019t.',
     ]),
   ];
 

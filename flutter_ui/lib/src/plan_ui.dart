@@ -153,7 +153,7 @@ class _SubscribeBoxState extends State<SubscribeBox> with WidgetsBindingObserver
 
     final info = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (widget.why != null) Padding(padding: EdgeInsets.only(bottom: 0.5 * rem), child: Text(widget.why!, style: TextStyle(color: t.textMuted))),
-      Text('PEK Cloud backs up your watch history, resume points and plugins, and adds up to 5 profiles.', style: TextStyle(color: t.textMuted)),
+      Text('PEK Cloud backs up your watch history, resume points and plugins, adds up to 5 profiles, and lets you play films from your phone on your TV.', style: TextStyle(color: t.textMuted)),
       SizedBox(height: 0.6 * rem),
       Text('\$${PlanPrices.monthly} a month', style: price),
       SizedBox(height: 0.15 * rem),

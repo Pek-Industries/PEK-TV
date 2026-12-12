@@ -793,22 +793,31 @@ class MpvController(
         watchUntil = 0L
         val m = mpv ?: return
         mpv = null
-        resetFrameRate()
-        applyColorMode(false)
-        hdrDirect = false
         ui.removeCallbacks(subPoll)
         if (overlaySubs) {                // the next engine decides again once its file is open; clear the old text now
             overlaySubs = false
             emit("subtitle", JSONObject().put("text", ""))
         }
         lastSubText = ""
+        // Tear down in the same order as surfaceDestroyed(): stop the file and switch the video output off WHILE the surface is
+        // still valid, then detach it, then destroy. Detaching first left the hardware decoder (mediacodec / mediacodec_embed)
+        // writing into a released surface: harmless on most chips, but a silent native crash on others. Issue #13: on an
+        // NVIDIA Shield the whole app closed right after leaving a film (the dashboard showed for a moment, then it was gone).
+        // Each step is tried on its own so one failure cannot skip the rest.
         synchronized(engineLock) {
-            try {
-                m.removeObserver(this)
-                m.detachSurface()
-                m.destroy()
-            } catch (t: Throwable) { /* already gone */ }
+            try { m.removeObserver(this) } catch (t: Throwable) { /* already gone */ }
+            try { m.command(arrayOf("stop")) } catch (t: Throwable) { Log.w("PEK", "mpv stop failed", t) }
+            try { m.setPropertyString("vo", "null") } catch (t: Throwable) { Log.w("PEK", "mpv vo=null failed", t) }
+            try { m.setPropertyString("force-window", "no") } catch (t: Throwable) { /* ignore */ }
+            try { m.detachSurface() } catch (t: Throwable) { Log.w("PEK", "mpv detachSurface failed", t) }
+            try { m.destroy() } catch (t: Throwable) { Log.w("PEK", "mpv destroy failed", t) }
         }
+        // Only now give the screen back its own refresh rate and colour mode. On boxes that really switch the HDMI mode (the
+        // Shield does, with "match frame rate" / "match dynamic range"), doing it first re-synced the TV while the decoder was
+        // still drawing into the surface.
+        resetFrameRate()
+        applyColorMode(false)
+        hdrDirect = false
     }
 
     // mpv failed: close the player and tell the user. No second player to fall back to.
